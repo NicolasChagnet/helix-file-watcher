@@ -96,7 +96,9 @@
 (define (spawn-watcher [delay-ms 2000])
   (log::info! (to-string "setting initial watched files"))
   (set-watch-files (all-open-files))
+  ;; Mutate this before spawning: a global set! in the worker races with
+  ;; init.scm's global definitions and can deadlock the Steel VM.
+  (set! *started* #t)
   (spawn-native-thread (lambda ()
-                         (set! *started* #t)
                          (log::info! "starting event loop")
                          (loop-events delay-ms))))
